@@ -82,3 +82,8 @@ docker run --gpus all -d --privileged --network host --ipc host --shm-size 64g \
       --nnodes 2 --node-rank '"$RANK"' --master-addr '"$MASTER"' --master-port '"$PORT"' '"$HEADLESS"'
   '
 echo "launched $NAME rank=$RANK master=$MASTER model=$MODELDIR util=$UTIL ctx=$CTX seqs=$SEQS speck=$SPECK kvd=$KVD"
+# --- GB10 vLLM spin-wait fix (see GB10_SPIN_WAIT_PATCH.md) --------------------
+# If this script runs a stock vLLM image, the served container will busy-spin CPU
+# cores at max clock while waiting on shm_broadcast (busy_loop_s=1s default),
+# heating the shared GB10 SoC. Prefer an image built with the patch baked in.
+# https://nacyot.github.io/artifacts/vllm-spin-wait-gb10/
